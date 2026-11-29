@@ -10,6 +10,7 @@ uint32_t tft_spi_speed;
    #define LED_COUNT 256
 #endif
 
+#define VU_SMOOTHING 1       // VU meter: 1 = average bar height over 3 frames, 0 = raw (direct) bars
 int AMPLITUDE = 2000;         // Depending on your audio source level, you may need to alter this value. Can be used as a 'sensitivity' control.
 const uint8_t kMatrixWidth = (sqrt(LED_COUNT));        // Matrix width
 const uint8_t kMatrixHeight = (sqrt(LED_COUNT));

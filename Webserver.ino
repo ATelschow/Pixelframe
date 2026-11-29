@@ -54,7 +54,7 @@ void Webserver(){
     // limit values to valid ranges (GPIO6 is used as divisor, GPIO7 as array index)
     if (i_inputMessage1 == 4 ) (GPIO4 = constrain(i_inputMessage2, 0, 255));       // brightness
     if ((i_inputMessage1 == 5 ) && (i_inputMessage2 >= 1) && (i_inputMessage2 <= 10)) (GPIO5 = i_inputMessage2);  // program, ignore unknown
-    if (i_inputMessage1 == 6 ) (GPIO6 = constrain(i_inputMessage2, 200, 10000));   // adaption
+    if (i_inputMessage1 == 6 ) (GPIO6 = constrain(i_inputMessage2, 200, 30000));   // adaption
     if (i_inputMessage1 == 7 ) (GPIO7 = constrain(i_inputMessage2, 0, 31));        // frequency band
     if (i_inputMessage1 == 8 ) (GPIO8 = constrain(i_inputMessage2, 0, 28));        // mover
     // Serial.print("GPIO1: ");

@@ -30,6 +30,10 @@ if (adaptzlr > 100)
       {
       AMPLITUDE = AMPLITUDE -20;
       }
+   else if (adaptcnt > 1600 && LED_COUNT == 1024)   // heavily overdriven (> half of all bars at top, e.g. start with very loud music): +25 %
+      {
+      AMPLITUDE = AMPLITUDE + AMPLITUDE / 4;
+      }
    else if (adaptcnt > 400 && LED_COUNT == 1024)
       {
       AMPLITUDE = AMPLITUDE +20;
@@ -37,6 +41,10 @@ if (adaptzlr > 100)
    else if (adaptcnt < 70 && adaptsum >25 && AMPLITUDE >500 && LED_COUNT == 256) 
       {
       AMPLITUDE = AMPLITUDE -20;
+      }
+   else if (adaptcnt > 800 && LED_COUNT == 256)    // heavily overdriven (> half of all bars at top): +25 %
+      {
+      AMPLITUDE = AMPLITUDE + AMPLITUDE / 4;
       }
    else if (adaptcnt > 250 && LED_COUNT == 256) 
       {
@@ -74,6 +82,7 @@ for (byte band = 0; band < NUM_BANDS; band++)
 
    adapt[band] = barHeight;
 
+#if VU_SMOOTHING
    // Small amount of averaging between frames
 
    int barHeighttemp = ((oldBarHeights[band] * 1) +(oldBarHeights1[band] * 1) + (1*barHeight)) / 3;
@@ -83,6 +92,7 @@ for (byte band = 0; band < NUM_BANDS; band++)
    //    {
       barHeight = barHeighttemp;
       // }
+#endif
 
    //Serial.printf("%ld\n", barHeight);
    // Move peak up

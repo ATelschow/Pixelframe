@@ -112,7 +112,7 @@ const char index_html[] PROGMEM = R"rawliteral(
             id="4"></label>
 
     <h4 id ="6h" class="adapt">Adaption - 25%%</h4>
-    <label class="myslider adapt"><input type="range" min="200" max="10000" value="2000" oninput="slidervalueupdate(this,'6h')" onchange="sendslider(this)"
+    <label class="myslider adapt"><input type="range" min="200" max="30000" value="2000" oninput="slidervalueupdate(this,'6h')" onchange="sendslider(this)"
             id="6"></label>
 
     <h4 id ="7h" class="band">Auswahl Frequenzband - 0</h4>
