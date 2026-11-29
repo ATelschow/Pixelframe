@@ -30,8 +30,9 @@ Serial.print(totalBytes);
 //File entry =  dir.openNextFile();
 if (!file) 
    {
-   Serial.println(": Error opening GIF file");
-   while (1) { delay(1000); }; // while 1 loop only triggers watchdog on ESP chips
+   Serial.println(": Error opening GIF file -> back to program 1");
+   GPIO5 = 1;   // don't freeze Task2, fall back to VU meter
+   return;
    }
 Serial.println(": Opened GIF file, start decoding");
 decoder.startDecoding();
@@ -151,8 +152,9 @@ unsigned int totalBytes = FFat.totalBytes();
 //File entry =  dir.openNextFile();
 if (!file) 
    {
-   Serial.println(": Error opening GIF file");
-   while (1) { delay(1000); }; // while 1 loop only triggers watchdog on ESP chips
+   Serial.println(": Error opening GIF file -> back to program 1");
+   GPIO5 = 1;   // don't freeze Task2, fall back to VU meter
+   return;
    }
     Serial.print(file.name());
 Serial.println(": Opened GIF file, start decoding");

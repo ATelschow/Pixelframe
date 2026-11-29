@@ -13,7 +13,7 @@ void zeigeIP()
    }
    matrix->print(WiFi.localIP());
    matrix->show();
-#else if defined(DEVICETYPE3)
+#elif defined(DEVICETYPE3)
    matrix->fillScreen(0);
    matrix->setTextSize(1);
    matrix->setTextWrap(false);

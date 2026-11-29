@@ -16,12 +16,6 @@ void setup_all()
   if (!mic.begin(I2S_MODE_STD, (uint32_t)samplingFrequency, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO, I2S_STD_SLOT_LEFT))
     Serial.println("I2S mic init failed");
 
-  pinMode(3, OUTPUT);
-    digitalWrite(3, LOW);
-    pinMode(4, OUTPUT);
-    digitalWrite(4, LOW);
-    pinMode(33, OUTPUT);
-    digitalWrite(33, LOW);
 
   Webserver();
   #pragma endregion Misc_setup

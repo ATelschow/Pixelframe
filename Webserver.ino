@@ -30,7 +30,6 @@ void Webserver(){
     if (request->hasParam(PARAM_INPUT_1) && request->hasParam(PARAM_INPUT_2)) {
       inputMessage1 = request->getParam(PARAM_INPUT_1)->value();
       inputMessage2 = request->getParam(PARAM_INPUT_2)->value();
-      digitalWrite(inputMessage1.toInt(), inputMessage2.toInt());
 
     }
     else {
@@ -52,11 +51,12 @@ void Webserver(){
     if ((i_inputMessage1 == 2 ) && (i_inputMessage2 == 0 )) (GPIO2 = 0);
     if ((i_inputMessage1 == 3 ) && (i_inputMessage2 == 1 )) (GPIO3 = 1);
     if ((i_inputMessage1 == 3 ) && (i_inputMessage2 == 0 )) (GPIO3 = 0);
-    if (i_inputMessage1 == 4 ) (GPIO4 = i_inputMessage2);
-    if (i_inputMessage1 == 5 ) (GPIO5 = i_inputMessage2);
-    if (i_inputMessage1 == 6 ) (GPIO6 = i_inputMessage2);
-    if (i_inputMessage1 == 7 ) (GPIO7 = i_inputMessage2);
-    if (i_inputMessage1 == 8 ) (GPIO8 = i_inputMessage2);
+    // limit values to valid ranges (GPIO6 is used as divisor, GPIO7 as array index)
+    if (i_inputMessage1 == 4 ) (GPIO4 = constrain(i_inputMessage2, 0, 255));       // brightness
+    if ((i_inputMessage1 == 5 ) && (i_inputMessage2 >= 1) && (i_inputMessage2 <= 10)) (GPIO5 = i_inputMessage2);  // program, ignore unknown
+    if (i_inputMessage1 == 6 ) (GPIO6 = constrain(i_inputMessage2, 200, 10000));   // adaption
+    if (i_inputMessage1 == 7 ) (GPIO7 = constrain(i_inputMessage2, 0, 31));        // frequency band
+    if (i_inputMessage1 == 8 ) (GPIO8 = constrain(i_inputMessage2, 0, 28));        // mover
     // Serial.print("GPIO1: ");
     // Serial.println(GPIO1);
 

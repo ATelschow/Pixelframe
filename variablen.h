@@ -6,7 +6,7 @@ uint32_t tft_spi_speed;
 
 #if defined(DEVICETYPE1) || defined(DEVICETYPE2)
    #define LED_COUNT 1024
-#else if defined(DEVICETYPE3)
+#elif defined(DEVICETYPE3)
    #define LED_COUNT 256
 #endif
 
