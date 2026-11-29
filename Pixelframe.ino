@@ -1,14 +1,14 @@
 // DEVICETYPE1 = 1m x 1m
 // DEVICETYPE2 = 1024 Ikea Frame
 // DEVICETYPE3 = 256 Ikea Frame
-#define DEVICETYPE3 true
+#define DEVICETYPE1 true
 
 
 #include <Adafruit_GFX.h>  
 #include <Adafruit_NeoPixel.h>
 #include <FastLED_NeoMatrix.h>
 #include <arduinoFFT.h>
-#include <driver/i2s.h>
+#include <ESP_I2S.h>   // ESP32 core 3.x (legacy driver/i2s.h conflicts with ADC driver_ng)
 #include <WiFi.h>
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
@@ -137,4 +137,5 @@ EVERY_N_MILLISECONDS(100)
       }
 #endif
    }
+delay(10);   // yield: otherwise loop() busy-spins on core 1 and steals time slices from Task2 (rendering)
 }

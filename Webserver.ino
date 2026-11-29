@@ -88,7 +88,7 @@ void Webserver(){
     Serial.println(paramsNr);
     Serial.println();
     
-    AsyncWebParameter * j = request->getParam(0); // 1st parameter
+    const AsyncWebParameter * j = request->getParam(0); // 1st parameter
     Serial.print("Size: ");
     Serial.print(j->value());                     // value ^
     Serial.println();

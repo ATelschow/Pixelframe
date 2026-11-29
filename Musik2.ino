@@ -23,8 +23,7 @@ if ( v1 > 100 )
 //    vImag[i] = 0;
 //    }
 
-size_t bytes_read = 0;
-i2s_read(I2S_NUM_0, raw_samples, sizeof(int32_t) * samples, &bytes_read, portMAX_DELAY);
+size_t bytes_read = mic.readBytes((char *)raw_samples, sizeof(int32_t) * samples);
 int samples_read = bytes_read / sizeof(int32_t);
 for (int i = 0; i < samples; i++) 
    {

@@ -12,8 +12,9 @@ void setup_all()
 //   sampling_period_us = round(1000000 * (1.0 / SAMPLING_FREQ));
   sampling_period_us = round(1000000 * (1.0 / samplingFrequency));
   // start up the I2S peripheral
-  i2s_driver_install(I2S_NUM_0, &i2s_config, 0, NULL);
-  i2s_set_pin(I2S_NUM_0, &i2s_mic_pins);
+  mic.setPins(I2S_MIC_SERIAL_CLOCK, I2S_MIC_LEFT_RIGHT_CLOCK, -1, I2S_MIC_SERIAL_DATA);
+  if (!mic.begin(I2S_MODE_STD, (uint32_t)samplingFrequency, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO, I2S_STD_SLOT_LEFT))
+    Serial.println("I2S mic init failed");
 
   pinMode(3, OUTPUT);
     digitalWrite(3, LOW);
