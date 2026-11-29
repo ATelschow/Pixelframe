@@ -38,7 +38,7 @@ const char index_html[] PROGMEM = R"rawliteral(
         .selector, .selector option{height: 30px;}
     </style>
     <script>
-      const all_controle_elements = ["adapt","brightness","band"]
+      const all_controle_elements = ["adapt","brightness","band","gif"]
       const allocation = {
          "1": ["adapt", "brightness"],
          "2": ["brightness"],
@@ -46,7 +46,7 @@ const char index_html[] PROGMEM = R"rawliteral(
          "4": ["adapt","brightness","band"],
          "5": ["adapt","brightness"],
          "6": ["brightness"],
-         "7": ["brightness"],
+         "7": ["brightness","gif"],
          "8": ["brightness"]
       }
         function visability(name, mode) {
@@ -69,6 +69,33 @@ const char index_html[] PROGMEM = R"rawliteral(
                if (allocation[program].includes(item)) visability(item, "block");
                else visability(item, "none");
             }
+            if (program == 7) loadGifList(0);
+        }
+        function loadGifList(refresh) {
+            fetch("/giflist" + (refresh ? "?refresh=1" : "")).then(r => r.json()).then(d => {
+                document.getElementById("gifstatus").textContent = d.status;
+                const sel = document.getElementById("gifselector");
+                sel.innerHTML = "";
+                const all = document.createElement("option");
+                all.value = -1; all.text = "Alle nacheinander"; sel.add(all);
+                d.files.forEach((f, i) => {
+                    const o = document.createElement("option");
+                    o.value = i; o.text = f; sel.add(o);
+                });
+                sel.value = d.selected;
+                gifPaused = d.paused;
+                document.getElementById("gifstop").textContent = gifPaused ? "Weiter" : "Stop";
+                document.getElementById("gifstop").disabled = (d.selected >= 0);
+                if (d.state == 0 || refresh) setTimeout(() => loadGifList(0), 1500);
+            }).catch(() => setTimeout(() => loadGifList(0), 2000));
+        }
+        var gifPaused = 0;
+        function chooseGif(element) {
+            fetch("/gifselect?i=" + element.value).then(() => loadGifList(0));
+        }
+        function gifCtl(cmd) {
+            if (cmd == "stop" && gifPaused) cmd = "play";
+            fetch("/gifctl?cmd=" + cmd).then(() => setTimeout(() => loadGifList(0), cmd == "next" || cmd == "prev" ? 1200 : 0));
         }
         function sendslider(element) {
             var xhr = new XMLHttpRequest();
@@ -106,6 +133,18 @@ const char index_html[] PROGMEM = R"rawliteral(
         <option value="7">GIF</option>
         <option value="8">Game</option>
     </select>
+
+    <div class="gif" style="display:none">
+        <h4>GIF vom NAS</h4>
+        <select id="gifselector" class="selector" onchange="chooseGif(this);"></select>
+        <div id="gifstatus" style="margin:10px">-</div>
+        <div style="margin:10px">
+            <button onclick="gifCtl('prev')">&#9664; Zur&uuml;ck</button>
+            <button id="gifstop" onclick="gifCtl('stop')">Stop</button>
+            <button onclick="gifCtl('next')">Vor &#9654;</button>
+        </div>
+        <button onclick="loadGifList(1)">Liste neu laden</button>
+    </div>
 
     <h4 id ="4h" class="brightness">Brightness - 20%%</h4>
     <label class="myslider brightness"><input type="range" min="0" max="255" value="150" oninput="slidervalueupdate(this,'4h')" onchange="sendslider(this)"

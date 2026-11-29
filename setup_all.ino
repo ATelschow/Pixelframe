@@ -17,6 +17,7 @@ void setup_all()
     Serial.println("I2S mic init failed");
 
 
+  gifInit();
   Webserver();
   #pragma endregion Misc_setup
 

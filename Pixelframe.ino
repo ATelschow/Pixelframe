@@ -3,6 +3,10 @@
 // DEVICETYPE3 = 256 Ikea Frame
 #define DEVICETYPE1 true
 
+// Board: ESP32 Dev Module, 4MB flash. Partitions come from partitions.csv in this folder
+// (2MB app + ~1.9MB GIF cache), the "Partition Scheme" menu in the IDE is ignored.
+#define nas_ftp   // inserts.h: ftp_ip, ftp_user, ftp_password
+
 
 #include <Adafruit_GFX.h>  
 #include <Adafruit_NeoPixel.h>
@@ -31,6 +35,7 @@ TaskHandle_t Task2;
 
 #include "variablen.h"
 #include "wifiweb.h"
+#include "nasgif.h"
 #include "gif.h"
 #include "fft.h"
 #include "led.h"
@@ -55,6 +60,11 @@ for(;;)
    {
    read_buttons();
    if ((GPIO5 == 1) || (GPIO5 == 2) || (GPIO5 == 4)  || (GPIO5 == 5)) (Musik2());
+   else if (GPIO5 == 7)
+      {
+      gifService();   // FTP list / download for GIF mode
+      delay(20);
+      }
    else delay(100);
    }
 }

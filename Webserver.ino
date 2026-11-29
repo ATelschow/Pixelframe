@@ -16,6 +16,37 @@ void Webserver(){
     request->send_P(200, "text/html", index_html, processor);
   });
 
+  // GIF list from NAS as JSON, ?refresh=1 reloads the list
+  server.on("/giflist", HTTP_GET, [](AsyncWebServerRequest *request){
+    if (request->hasParam("refresh")) gifListRefresh = true;
+    request->send(200, "application/json", gifJson());
+  });
+
+  // select GIF: ?i=<index>, -1 = all one after another
+  server.on("/gifselect", HTTP_GET, [](AsyncWebServerRequest *request){
+    if (request->hasParam("i"))
+      {
+      int i = request->getParam("i")->value().toInt();
+      gifSelected = (i < 0) ? -1 : i;
+      if (i < 0) gifPaused = false;
+      gifSelectChanged = true;
+      }
+    request->send(200, "text/plain", "OK");
+  });
+
+  // GIF control: ?cmd=stop|play|next|prev
+  server.on("/gifctl", HTTP_GET, [](AsyncWebServerRequest *request){
+    if (request->hasParam("cmd"))
+      {
+      String c = request->getParam("cmd")->value();
+      if (c == "stop") gifPaused = true;
+      else if (c == "play") { gifPaused = false; gifLastLoad = millis(); }
+      else if (c == "next") gifStep = 1;
+      else if (c == "prev") gifStep = -1;
+      }
+    request->send(200, "text/plain", "OK");
+  });
+
    // Route for ota_interface / web page
   server.on("/ota", HTTP_GET, [](AsyncWebServerRequest *request){
     request->send_P(200, "text/html", ota_html, processor);

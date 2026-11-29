@@ -1,10 +1,5 @@
 #pragma region gif
 
-#define FS_PREFIX ""
-#include "FFat.h"
-#define FSO FFat
-#define FSOFAT
-#define GIF_DIRECTORY FS_PREFIX ""
 
 const uint16_t MATRIX_WIDTH  = kMatrixWidth;
 const uint16_t MATRIX_HEIGHT = kMatrixHeight;
@@ -68,8 +63,6 @@ uint32_t millisdiff(uint32_t before) {
 }
 
 #include "GifDecoder.h"
-//#include "FFat.h"
-#include "FS.h"
 #include "Arduino.h"
 
 
@@ -92,11 +85,18 @@ char *pathname1 = "/no2.gif";
  */
 GifDecoder<kMatrixWidth, kMatrixHeight, 12> decoder;
 
-File file;
-bool fileSeekCallback(unsigned long position) { return file.seek(position); }
-unsigned long filePositionCallback(void) { return file.position(); }
-int fileReadCallback(void) { return file.read(); }
-int fileReadBlockCallback(void * buffer, int numberOfBytes) { return file.read((uint8_t*)buffer, numberOfBytes); }
+// decoder reads from the GIF in mapped flash (gifBuf/gifLen/gifPos, see nasgif.h)
+bool fileSeekCallback(unsigned long position) { if (position > gifLen) return false; gifPos = position; return true; }
+unsigned long filePositionCallback(void) { return gifPos; }
+int fileReadCallback(void) { return (gifPos < gifLen) ? gifBuf[gifPos++] : -1; }
+int fileReadBlockCallback(void * buffer, int numberOfBytes)
+   {
+   int n = min((int)(gifLen - gifPos), numberOfBytes);
+   if (n <= 0) return -1;
+   memcpy(buffer, gifBuf + gifPos, n);
+   gifPos += n;
+   return n;
+   }
 
 
 
