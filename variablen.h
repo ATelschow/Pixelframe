@@ -88,10 +88,11 @@ int ar[16];
 int ag[16];
 long cycle,altmillis=0;
 long cycle1,altmillis1=0;
-int GPIO1=0;
-int GPIO2,GPIO3=0;
+// shared between webserver, buttons (Task1), loop() and rendering (Task2) -> volatile
+volatile int GPIO1=0;
+volatile int GPIO2=0, GPIO3=0;
 #if defined(DEVICETYPE1) || defined(DEVICETYPE2)
-int GPIO4 = 150;
+volatile int GPIO4 = 150;
 //scroll
 int scroll = 32;
 int scrollzlr = 0;
@@ -100,12 +101,12 @@ int scrollzlr = 0;
 //scroll
 int scroll = -60;
 int scrollzlr = 0;
-int GPIO4 = 64;
+volatile int GPIO4 = 64;
 #endif
-int GPIO5 = 9;
-int GPIO6 = 2000;
-int GPIO7 = 0;
-int GPIO8 = 0;
+volatile int GPIO5 = 9;
+volatile int GPIO6 = 2000;
+volatile int GPIO7 = 0;
+volatile int GPIO8 = 0;
 int GPIO6old = 2000;
 int ik=0;
 int color[16]={125,5,7,15,25,55,85,110,125,150,170,190,210,220,235,255};
@@ -141,7 +142,7 @@ typedef enum
    gs_pong,
 } enum_gs;
 
-int selected_game = gs_none;
+volatile int selected_game = gs_none;   // written by read_buttons (Task1), read by game (Task2)
 int game_select_menu = 0;
 int boat=0;
 float ballx=15;

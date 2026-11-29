@@ -5,6 +5,7 @@ int barHeight=0;
 int oldBarHeights[] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
 int oldBarHeights1[] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
 int bandValues[] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+portMUX_TYPE bandValuesMux = portMUX_INITIALIZER_UNLOCKED;   // protects the copy into bandValues (Task1 -> Task2)
 // double vReal[SAMPLES];
 // double vImag[SAMPLES];
 float vReal[samples];
