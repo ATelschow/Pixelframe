@@ -141,6 +141,7 @@ typedef enum
    gs_none  =0,
    gs_breakout,
    gs_pong,
+   gs_race,
 } enum_gs;
 
 volatile int selected_game = gs_none;   // written by read_buttons (Task1), read by game (Task2)

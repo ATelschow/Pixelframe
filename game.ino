@@ -1,22 +1,27 @@
 void game()
 {
+unsigned long menuInput = millis();   // last button press in the menu
 while ((GPIO5 == 8) && (selected_game == gs_none))
    {
+   // B = next entry, A = start; game_select_menu = selected entry (0 Breakout, 1 Pong, 2 Race)
+   if (game_select_menu > 2) game_select_menu = 0;
+   if (Joy1_button_A || Joy1_button_B) menuInput = millis();
+   if (millis() - menuInput > R_IDLE_MS)          // nobody playing -> race attract mode
+      {
+      menuInput = millis();
+      raceDemo = true;
+      selected_game = gs_race;
+      break;
+      }
    if (Joy1_button_B_RE == 1)
       {
-      if (game_select_menu < 2)
-         {
-         game_select_menu = 2;   
-         }
-      else if (game_select_menu > 1)
-         {
-         game_select_menu = 0;   
-         }
+      game_select_menu = (game_select_menu + 1) % 3;
       Joy1_button_B_RE = 0;
       }
    if (Joy1_button_A_RE == 1)
       {
-     if (game_select_menu < 2)
+      Joy1_button_A_RE = 0;
+      if (game_select_menu == 0)
          {
          selected_game = gs_breakout;  
          Ablaufsteuerung = 0;
@@ -35,72 +40,38 @@ while ((GPIO5 == 8) && (selected_game == gs_none))
          score = 0;
          gamespeed = 100;
          }
-      else if (game_select_menu > 1)
+      else if (game_select_menu == 1)
          {
          init_pong();
          selected_game = gs_pong;
          }
-      Joy1_button_A_RE = 0;
+      else
+         {
+         selected_game = gs_race;
+         }
       }
 
-// Ausgabe
+// Ausgabe: all entries, the selected one blinks
    EVERY_N_MILLISECONDS(100) 
       {
-      if (game_select_menu == 0)
+      static bool blink = false;
+      static const char *names[3] = { "Break", "Pong", "Race" };
+      blink = !blink;
+      matrix->setTextColor(0xFFFF);
+      matrix->fillScreen(0);
+      matrix->setTextSize(1);
+      matrix->setTextWrap(false);
+      for (int m = 0; m < 3; m++)
          {
-         matrix->setTextColor(0xFFFF);
-         matrix->fillScreen(0);
-         matrix->setTextSize(1);
-         matrix->setTextWrap(false);
-         matrix->setCursor(0, 0);
-         matrix->print(F("Break-"));
-         matrix->setCursor(0, 10);
-         matrix->print(F("out"));
-         matrix->setCursor(0, 20);
-         matrix->print(F("Pong"));
-         matrix->show();
-         game_select_menu = 1;
+         if ((m == game_select_menu) && blink) continue;
+         matrix->setCursor(1, m * 11);
+         matrix->print(names[m]);
          }
-      else if (game_select_menu == 1)
-         {
-         matrix->fillScreen(0);
-         matrix->setTextSize(1);
-         matrix->setTextWrap(false);
-         matrix->setCursor(0, 20);
-         matrix->print(F("Pong"));
-         matrix->show();
-         game_select_menu = 0;
-         }
-      else if (game_select_menu == 2)
-         {
-         matrix->fillScreen(0);
-         matrix->setTextSize(1);
-         matrix->setTextWrap(false);
-         matrix->setCursor(0, 0);
-         matrix->print(F("Break-"));
-         matrix->setCursor(0, 10);
-         matrix->print(F("out"));
-         matrix->setCursor(0, 20);
-         matrix->print(F("Pong"));
-         matrix->show();
-         game_select_menu = 3;
-         }
-      else if (game_select_menu == 3)
-         {
-         matrix->fillScreen(0);
-         matrix->setTextSize(1);
-         matrix->setTextWrap(false);
-         matrix->setCursor(0, 0);
-         matrix->print(F("Break-"));
-         matrix->setCursor(0, 10);
-         matrix->print(F("out"));
-         matrix->show();
-         game_select_menu = 2;
-         }
+      matrix->show();
       }
    }
 
-while ((GPIO5 == 8))
+while ((GPIO5 == 8) && (selected_game != gs_none))   // gs_none again -> back to menu
    {
    if (selected_game == gs_breakout)
       {
@@ -122,6 +93,10 @@ while ((GPIO5 == 8))
          {
          pong_main();
          }
+      }
+   if (selected_game == gs_race)
+      {
+      race_main();
       }
    }
 }

@@ -41,6 +41,7 @@ TaskHandle_t Task2;
 #include "led.h"
 #include "gif2.h"
 #include "fire.h"
+#include "race.h"
 
 
 
